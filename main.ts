@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const line = "Please don't interrupt your busy week to water me. My soil has been dry since Tuesday; I'm calling it our anniversary.";
@@ -8,4 +8,9 @@ if (!line.trim() || /[\r\n]/.test(line) || characterCount < 1 || characterCount 
 }
 const outputDir = process.env.OUTPUT_DIR ?? '/output';
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, 'entry.txt'), line, 'utf8');
+const outputPath = join(outputDir, 'entry.txt');
+writeFileSync(outputPath, line, 'utf8');
+const written = readFileSync(outputPath);
+if (written.length !== Buffer.byteLength(line, 'utf8') || written.toString('utf8') !== line || /[\r\n]/.test(written.toString('utf8'))) {
+  throw new Error('Entry round-trip verification failed: content, byte length, or newline mismatch.');
+}
